@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>NYBO青少年篮球公开赛 - 抽签分组系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(145deg, rgba(245, 124, 0, 0.53) 0%, #f57c00 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 780px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fffef7;
+            border-radius: 40px 32px 40px 32px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .hero {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            min-height: 250px;
+        }
+        .hero-bg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+        .hero-overlay {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, rgba(10, 47, 68, 0) 0%, rgba(6, 35, 46, 0) 100%);
+            backdrop-filter: blur(0px);
+            padding: 24px 20px 28px;
+            text-align: center;
+        }
+        .hero-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .hero-logo {
+            background: rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 4px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .hero h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.27);
+            margin: 8px 0;
+        }
+        .hero h1 span {
+            background: #f57c00;
+            padding: 0 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        .sponsor-text {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.9);
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+        .tourney-date {
+            background: rgba(0,0,0,0.45);
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            margin-top: 12px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .card-panel {
+            padding: 24px 20px 28px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #1f3e48;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 18px;
+            font-size: 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 40px;
+            background: #fefcf5;
+            transition: 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            border-color: #f57c00;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(245,124,0,0.2);
+        }
+
+        .lottery-btn {
+            background: linear-gradient(95deg, #f57c00, #ff9f3d);
+            border: none;
+            width: 100%;
+            padding: 14px 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 50px;
+            margin: 16px 0 12px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .lottery-btn:active { transform: scale(0.97); }
+        .lottery-btn.disabled-btn, .lottery-btn:disabled {
+            background: #a0aec0;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .info-note {
+            background: #fff0e0;
+            padding: 10px;
+            border-radius: 28px;
+            font-size: 0.75rem;
+            color: #b45f06;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .warning-note {
+            background: #ffe0e0;
+            color: #c0392b;
+            border-left: 3px solid #c0392b;
+        }
+        .result-highlight {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 12px 16px;
+            margin: 10px 0;
+            border-radius: 28px;
+            text-align: center;
+        }
+        .result-highlight .check-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+
+        .admin-toggle {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #ffe0b5;
+        }
+        .admin-toggle button {
+            background: none;
+            border: none;
+            color: #f57c00;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: underline;
+            cursor: pointer;
+            margin: 0 6px;
+        }
+
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-mask.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .lottery-animation {
+            background: white;
+            width: 280px;
+            padding: 30px 20px;
+            border-radius: 60px;
+            text-align: center;
+            box-shadow: 0 30px 40px black;
+        }
+        .basketball-roll {
+            font-size: 70px;
+            display: inline-block;
+            animation: bounceRoll 0.6s infinite ease;
+        }
+        @keyframes bounceRoll {
+            0% { transform: rotate(0deg) translateY(0px);}
+            50% { transform: rotate(180deg) translateY(-15px);}
+            100% { transform: rotate(360deg) translateY(0px);}
+        }
+        .result-text {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #f57c00;
+        }
+
+        .result-group {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+        .group-header {
+            background: #0a2f44;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 24px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .team-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 4px;
+        }
+        .team-badge {
+            background: white;
+            border-radius: 40px;
+            padding: 5px 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            font-weight: 500;
+            border-left: 4px solid #f57c00;
+            font-size: 0.8rem;
+        }
+        .missing-list {
+            background: #fff0e0;
+            border-radius: 24px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .admin-btn {
+            background: #2c3e50;
+            padding: 6px 14px;
+            border-radius: 35px;
+            color: white;
+            border: none;
+            font-weight: bold;
+            flex: 1;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .danger-btn { background: #c0392b; }
+        .export-btn { background: #27ae60; }
+        .import-btn { background: #2980b9; }
+        .back-home {
+            background: #f57c00;
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 14px;
+            background: #f1e9db;
+            color: #7f6b4a;
+        }
+        .preset-hint {
+            font-size: 0.65rem;
+            color: #e67e22;
+            margin-top: 5px;
+        }
+        .preset-list {
+            background: #e8f0fe;
+            border-radius: 20px;
+            padding: 10px;
+            margin-top: 12px;
+            font-size: 0.7rem;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+        .age-badge {
+            display: inline-block;
+            background: #f57c00;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.65rem;
+            margin-left: 6px;
+        }
+        .group-config-card {
+            background: #f0f4f8;
+            border-radius: 24px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .file-input-area {
+            border: 1.5px dashed #f57c00;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            margin: 12px 0;
+            background: #fff8f0;
+        }
+        .phone-hint {
+            font-size: 0.65rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        .import-progress {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #27ae60;
+        }
+        .data-preview {
+            background: #f0f4f8;
+            border-radius: 16px;
+            padding: 10px;
+            margin-top: 12px;
+            font-size: 0.7rem;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+        .debug-info {
+            background: #e8f0fe;
+            border-radius: 14px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.65rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="hero">
+        <img src="./poster.jpg" alt="NYBO海报" class="hero-bg-img" onerror="this.style.display='none'">
+        <div class="hero-overlay">
+            <div class="hero-logos">
+                <span class="hero-logo">🏀 NYBO</span>
+                <span class="hero-logo">中国人寿</span>
+                <span class="hero-logo">CIIWALIFE</span>
+            </div>
+            <h1>NYBO青少年篮球 <span>U6-U12抽签分组</span></h1>
+            <div class="sponsor-text">2025-2026赛季 · 中国人寿·NYBO青少年篮球公开赛</div>
+            <div class="tourney-date">⏰ 抽签: 04/20 09:00 - 04/25 18:00</div>
+        </div>
+    </div>
+    <div class="card-panel" id="viewPanel"></div>
+    <footer>📞 技术支持: 199-8888-2365 | 赛区负责人: 姚老师 13669342050 | 地点: 兰州市奥体中心</footer>
+</div>
+
+<div id="animationModal" class="modal-mask">
+    <div class="lottery-animation">
+        <div class="basketball-roll">🏀</div>
+        <div id="animationMsg" class="result-text">抽签中...</div>
+    </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script>
+    // ==================== 年龄组别配置 ====================
+    const AGE_GROUPS = ["U6", "U7", "U8", "U9", "U10", "U11", "U12"];
+
+    let teamsDB = [];
+    let ageGroupConfig = {};
+    let lotteryResult = {};
+    let loggedCoach = null;
+    let adminPreset = {};
+
+    const DEADLINE_TIMESTAMP = new Date(2026, 3, 25, 18, 0, 0).getTime();
+
+    function isValidPhone(phone) {
+        const phoneStr = String(phone).replace(/\D/g, '');
+        return /^1[3-9]\d{9}$/.test(phoneStr);
+    }
+    function formatPhone(phone) { return String(phone).replace(/\D/g, ''); }
+    function cleanString(str) { if (!str) return ''; return String(str).trim().replace(/\s+/g, ' '); }
+    function isAfterDeadline() { return Date.now() > DEADLINE_TIMESTAMP; }
+
+    function getMaxSeqForAgeGroup(ageGroup) {
+        let maxSeq = 0;
+        for (let team of teamsDB) {
+            if (team.ageGroup === ageGroup) {
+                const match = team.id.match(new RegExp(`${ageGroup}-(\\d+)`));
+                if (match) maxSeq = Math.max(maxSeq, parseInt(match[1], 10));
+            }
+        }
+        return maxSeq;
+    }
+    function generateTeamId(ageGroup) { return `${ageGroup}-${String(getMaxSeqForAgeGroup(ageGroup) + 1).padStart(2, '0')}`; }
+    function generateTeamIdsBatch(ageGroup, count) {
+        const start = getMaxSeqForAgeGroup(ageGroup) + 1;
+        return Array.from({ length: count }, (_, i) => `${ageGroup}-${String(start + i).padStart(2, '0')}`);
+    }
+
+    const initDefaultGroupConfig = () => {
+        for (let age of AGE_GROUPS) {
+            const totalTeams = teamsDB.filter(t => t.ageGroup === age).length;
+            if (totalTeams === 0) { ageGroupConfig[age] = { groupLetters: ["A"], slotsPerGroup: [0], numGroups: 1 }; continue; }
+            const numGroups = Math.min(4, Math.max(2, Math.ceil(totalTeams / 5)));
+            const groupLetters = Array.from({ length: numGroups }, (_, i) => String.fromCharCode(65 + i));
+            const baseCount = Math.floor(totalTeams / numGroups);
+            let remainder = totalTeams % numGroups;
+            const slotsPerGroup = [];
+            for (let i = 0; i < numGroups; i++) {
+                let count = baseCount;
+                if (remainder > 0) { count++; remainder--; }
+                slotsPerGroup.push(count);
+            }
+            ageGroupConfig[age] = { groupLetters, slotsPerGroup, numGroups };
+        }
+    };
+
+    function saveToLocal() {
+        localStorage.setItem("nybo_teams_v11", JSON.stringify(teamsDB));
+        localStorage.setItem("nybo_lottery_v11", JSON.stringify(lotteryResult));
+        localStorage.setItem("nybo_preset_v11", JSON.stringify(adminPreset));
+        localStorage.setItem("nybo_group_config_v11", JSON.stringify(ageGroupConfig));
+    }
+    function loadFromLocal() {
+        let storedTeams = localStorage.getItem("nybo_teams_v11");
+        if (storedTeams && JSON.parse(storedTeams).length > 0) teamsDB = JSON.parse(storedTeams);
+        else loadSampleData();
+        let lotteryStored = localStorage.getItem("nybo_lottery_v11");
+        if (lotteryStored) lotteryResult = JSON.parse(lotteryStored);
+        let presetStored = localStorage.getItem("nybo_preset_v11");
+        if (presetStored) adminPreset = JSON.parse(presetStored);
+        let configStored = localStorage.getItem("nybo_group_config_v11");
+        if (configStored) ageGroupConfig = JSON.parse(configStored);
+        else initDefaultGroupConfig();
+    }
+    function loadSampleData() {
+        teamsDB = [
+            { id: "U6-01", name: "U6小火箭队", coachName: "张明", coachPhone: "13800060001", ageGroup: "U6" },
+            { id: "U6-02", name: "U6闪电队", coachName: "李华", coachPhone: "13800060002", ageGroup: "U6" },
+            { id: "U7-01", name: "U7旋风队", coachName: "张明", coachPhone: "13800070001", ageGroup: "U7" },
+            { id: "U8-01", name: "U8宇宙队", coachName: "张明", coachPhone: "13800080001", ageGroup: "U8" },
+        ];
+        initDefaultGroupConfig();
+    }
+    function isTeamExists(ageGroup, coachName, coachPhone, teamName) {
+        return teamsDB.some(t => t.ageGroup === ageGroup && cleanString(t.coachName) === cleanString(coachName) && t.coachPhone === formatPhone(coachPhone) && cleanString(t.name) === cleanString(teamName));
+    }
+    function importTeamsFromExcel(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+                const validNewTeams = [], errors = [];
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    let ageGroupRaw = row['年龄组别'] || row['ageGroup'] || row['年龄'] || '';
+                    let coachNameRaw = row['教练姓名'] || row['coachName'] || row['教练'] || '';
+                    let coachPhoneRaw = row['手机号'] || row['coachPhone'] || row['电话'] || '';
+                    let teamNameRaw = row['队伍名称'] || row['teamName'] || row['队名'] || '';
+                    const ageGroup = cleanString(ageGroupRaw).toUpperCase();
+                    const coachName = cleanString(coachNameRaw);
+                    const teamName = cleanString(teamNameRaw);
+                    const cleanPhone = formatPhone(cleanString(coachPhoneRaw));
+                    if (!ageGroup || !coachName || !cleanPhone || !teamName) { errors.push(`第${i+2}行：缺少必要字段`); continue; }
+                    if (!AGE_GROUPS.includes(ageGroup)) { errors.push(`第${i+2}行：年龄组别必须是 ${AGE_GROUPS.join(', ')} 之一`); continue; }
+                    if (!isValidPhone(cleanPhone)) { errors.push(`第${i+2}行：手机号格式不正确`); continue; }
+                    if (isTeamExists(ageGroup, coachName, cleanPhone, teamName)) { errors.push(`第${i+2}行：队伍已存在，跳过`); continue; }
+                    validNewTeams.push({ ageGroup, name: teamName, coachName, coachPhone: cleanPhone });
+                }
+                const teamsByAge = {};
+                for (let team of validNewTeams) { if (!teamsByAge[team.ageGroup]) teamsByAge[team.ageGroup] = []; teamsByAge[team.ageGroup].push(team); }
+                const finalTeams = [];
+                for (let ageGroup in teamsByAge) {
+                    const count = teamsByAge[ageGroup].length;
+                    const newIds = generateTeamIdsBatch(ageGroup, count);
+                    for (let idx = 0; idx < count; idx++) finalTeams.push({ id: newIds[idx], ...teamsByAge[ageGroup][idx] });
+                }
+                resolve({ teams: finalTeams, errors, successCount: finalTeams.length });
+            };
+            reader.onerror = () => reject(["文件读取失败"]);
+            reader.readAsArrayBuffer(file);
+        });
+    }
+    function showTeamList() { alert(teamsDB.map(t => `${t.ageGroup} | ${t.id} | ${t.name} | ${t.coachName} | ${t.coachPhone}`).join('\n')); }
+    function getGroupConfig(ageGroup) { return ageGroupConfig[ageGroup]; }
+    function getOccupiedPositionsInGroup(ageGroup, groupLetter) {
+        return Object.entries(lotteryResult).filter(([tid, res]) => {
+            let team = teamsDB.find(t => t.id === tid);
+            return team && team.ageGroup === ageGroup && res.groupLetter === groupLetter;
+        }).map(([, res]) => res.position);
+    }
+    function getNextAvailablePosition(ageGroup, groupLetter) {
+        let config = getGroupConfig(ageGroup);
+        let groupIndex = config.groupLetters.indexOf(groupLetter);
+        let maxPos = config.slotsPerGroup[groupIndex];
+        let occupied = getOccupiedPositionsInGroup(ageGroup, groupLetter);
+        for (let pos = 1; pos <= maxPos; pos++) if (!occupied.includes(pos)) return pos;
+        return null;
+    }
+    function getAvailableGroups(ageGroup) {
+        let config = getGroupConfig(ageGroup);
+        if (!config) return [];
+        return config.groupLetters.filter((letter, idx) => getOccupiedPositionsInGroup(ageGroup, letter).length < config.slotsPerGroup[idx]);
+    }
+    function assignRandomGroupAndPosition(teamId, isAuto = false) {
+        if (lotteryResult[teamId]) return lotteryResult[teamId];
+        let team = teamsDB.find(t => t.id === teamId);
+        if (!team) return null;
+        let availableGroups = getAvailableGroups(team.ageGroup);
+        if (availableGroups.length === 0) return null;
+        let randomGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+        let position = getNextAvailablePosition(team.ageGroup, randomGroup);
+        if (position === null) return null;
+        lotteryResult[teamId] = { groupLetter: randomGroup, position, autoAssigned: isAuto };
+        saveToLocal();
+        return lotteryResult[teamId];
+    }
+    function assignPresetPosition(teamId, groupLetter, position) {
+        let team = teamsDB.find(t => t.id === teamId);
+        if (!team) return false;
+        let config = getGroupConfig(team.ageGroup);
+        let groupIndex = config.groupLetters.indexOf(groupLetter);
+        if (groupIndex === -1) return false;
+        let occupied = getOccupiedPositionsInGroup(team.ageGroup, groupLetter);
+        let maxPos = config.slotsPerGroup[groupIndex];
+        if (position >= 1 && position <= maxPos && !occupied.includes(position)) {
+            lotteryResult[teamId] = { groupLetter, position, autoAssigned: false };
+            return true;
+        }
+        return false;
+    }
+    function executeDraw(teamId, teamName, callback) {
+        if (lotteryResult[teamId]) { if (callback) callback(lotteryResult[teamId]); return; }
+        let preset = adminPreset[teamId];
+        if (preset && assignPresetPosition(teamId, preset.groupLetter, preset.position)) {
+            saveToLocal();
+            if (callback) callback(lotteryResult[teamId]);
+            return;
+        }
+        let result = assignRandomGroupAndPosition(teamId, false);
+        saveToLocal();
+        if (callback) callback(result);
+    }
+    function autoAssignRemaining() {
+        let assigned = 0;
+        for (let team of teamsDB) {
+            if (!lotteryResult[team.id] && assignRandomGroupAndPosition(team.id, true)) assigned++;
+        }
+        if (assigned) saveToLocal();
+        return assigned;
+    }
+    function resetAllDraw() {
+        if (Object.keys(lotteryResult).length && confirm("重置将清空所有抽签结果，是否继续？")) {
+            lotteryResult = {}; loggedCoach = null; saveToLocal(); alert("已重置所有抽签数据"); renderCurrentView();
+        }
+    }
+    function clearAllPresets() { adminPreset = {}; saveToLocal(); alert("已清除所有预设"); renderCurrentView(); }
+    function clearAllTeams() {
+        if (confirm("⚠️ 警告：此操作将删除所有队伍数据！是否继续？")) {
+            teamsDB = []; lotteryResult = {}; adminPreset = {}; loggedCoach = null; initDefaultGroupConfig(); saveToLocal(); alert("已清空所有队伍数据"); renderCurrentView();
+        }
+    }
+    function exportResults() {
+        if (!teamsDB.length) { alert("暂无队伍数据"); return; }
+        let data = teamsDB.map(team => {
+            let res = lotteryResult[team.id];
+            let groupName = res ? `${team.ageGroup}${res.groupLetter}组` : "未抽签";
+            let position = res ? `${groupName}第${res.position}位` : "未分配";
+            return { "年龄组别": team.ageGroup, "队伍编号": team.id, "队伍名称": team.name, "教练": team.coachName, "手机号": team.coachPhone, "分组": groupName, "详细位置": position, "备注": res ? (res.autoAssigned ? "系统自动分配" : "已抽签") : "未抽签" };
+        });
+        let csvContent = "\uFEFF" + Object.keys(data[0]).join(",") + "\n" + data.map(row => Object.values(row).join(",")).join("\n");
+        let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "nybo_抽签结果.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+    function downloadTemplate() {
+        const ws = XLSX.utils.aoa_to_sheet([["年龄组别", "教练姓名", "手机号", "队伍名称"], ["U6", "张明", "13800060001", "U6小火箭队"]]);
+        XLSX.writeFile(XLSX.utils.book_new(), "nybo_队伍导入模板.xlsx");
+    }
+    function authenticate(ageGroup, coachName, phone, teamName) {
+        let found = teamsDB.find(t => t.ageGroup === ageGroup && cleanString(t.coachName) === cleanString(coachName) && t.coachPhone === formatPhone(phone) && cleanString(t.name) === cleanString(teamName));
+        return found ? { success: true, teamId: found.id, teamName: found.name, coachName, phone: found.coachPhone, ageGroup } : { success: false };
+    }
+
+    // 改进后的抽签动画 - 确保显示结果并刷新首页
+    function performDrawWithAnimation(teamId, teamName, callback) {
+        const modal = document.getElementById('animationModal');
+        const msgDiv = document.getElementById('animationMsg');
+        modal.classList.add('active');
+        msgDiv.innerHTML = "🏀 篮球滚动抽签中... 🏀";
+
+        setTimeout(() => {
+            executeDraw(teamId, teamName, (result) => {
+                if (result) {
+                    let team = teamsDB.find(t => t.id === teamId);
+                    let groupFullName = `${team.ageGroup}${result.groupLetter}组`;
+                    let positionText = `第${result.position}位`;
+                    // 动画弹窗显示结果
+                    msgDiv.innerHTML = `✅ 恭喜！<br>${teamName}<br>分配至【${groupFullName} ${positionText}】`;
+
+                    setTimeout(() => {
+                        modal.classList.remove('active');
+                        saveToLocal();
+                        if (callback) callback();
+                        renderCurrentView();
+                        // 额外弹窗确保用户看到结果
+                        alert(`🎉 抽签完成！\n\n${teamName}\n分配至【${groupFullName} ${positionText}】`);
+                    }, 1500);
+                } else {
+                    msgDiv.innerHTML = "❌ 分组已满，请联系管理员";
+                    setTimeout(() => { modal.classList.remove('active'); if (callback) callback(); renderCurrentView(); }, 1500);
+                }
+            });
+        }, 800);
+    }
+
+    function showAlertMessage(message, onClose) {
+        const modal = document.getElementById('animationModal');
+        const msgDiv = document.getElementById('animationMsg');
+        modal.classList.add('active');
+        msgDiv.innerHTML = `📢 ${message}`;
+        setTimeout(() => { modal.classList.remove('active'); if (onClose) onClose(); }, 2500);
+    }
+
+    let currentView = "home";
+    function renderCurrentView() {
+        const panel = document.getElementById('viewPanel');
+        if (currentView === "home") renderHomeView(panel);
+        else if (currentView === "groupList") renderGroupResultView(panel);
+        else if (currentView === "admin") renderAdminView(panel);
+    }
+
+    function renderHomeView(container) {
+        if (loggedCoach === null) {
+            container.innerHTML = `<div class="info-note">🏀 请选择年龄组并验证身份后抽签</div>
+                <div class="input-group"><label>年龄组别</label><select id="ageGroupSelect">${AGE_GROUPS.map(age => `<option value="${age}">${age}组</option>`).join('')}</select></div>
+                <div class="input-group"><label>教练姓名</label><input id="coachName" placeholder="例: 张明"></div>
+                <div class="input-group"><label>手机号码</label><input id="coachPhone" type="tel" placeholder="11位手机号" maxlength="11"></div>
+                <div class="phone-hint">请输入11位数字手机号码</div>
+                <div class="input-group"><label>队伍名称</label><input id="teamName" placeholder="例: U6小火箭队"></div>
+                <button id="verifyBtn" class="lottery-btn">🔑 验证并登录</button>
+                <div class="admin-toggle"><button id="toGroupResultBtn">📋 查看全部分组结果</button> | <button id="toAdminBtn">🔐 管理员入口</button></div>
+                <div class="debug-info" id="loginDebugInfo"></div>`;
+
+            document.getElementById("verifyBtn")?.addEventListener("click", () => {
+                let ageGroup = document.getElementById("ageGroupSelect").value;
+                let name = document.getElementById("coachName").value.trim();
+                let phone = document.getElementById("coachPhone").value.trim();
+                let tname = document.getElementById("teamName").value.trim();
+                if (!phone || phone.length !== 11 || !/^\d+$/.test(phone)) { alert("请输入11位数字手机号码"); return; }
+                let auth = authenticate(ageGroup, name, phone, tname);
+                if (auth.success) {
+                    loggedCoach = { teamId: auth.teamId, teamName: auth.teamName, phone: auth.phone, coachName: name, ageGroup };
+                    document.getElementById("loginDebugInfo").innerHTML = `<span style="color:green">✅ 验证成功！队伍ID: ${auth.teamId}</span>`;
+                    if (lotteryResult[auth.teamId]) {
+                        let res = lotteryResult[auth.teamId];
+                        alert(`验证成功！你的小组是【${ageGroup}${res.groupLetter}组 第${res.position}位】`);
+                    } else if (isAfterDeadline()) {
+                        executeDraw(auth.teamId, auth.teamName, (result) => {
+                            if (result) showAlertMessage(`⏰ 您已错过抽签时间，系统已为您自动分配小组，你的小组是【${ageGroup}${result.groupLetter}组 第${result.position}位】！`, () => renderCurrentView());
+                            else alert("自动分配失败");
+                        });
+                    } else { alert("验证成功！请点击抽签按钮"); }
+                    renderCurrentView();
+                } else { document.getElementById("loginDebugInfo").innerHTML = `<span style="color:red">❌ 验证失败！请检查信息是否与Excel完全一致</span>`; alert("身份验证失败，请核对信息"); }
+            });
+            document.getElementById("toGroupResultBtn")?.addEventListener("click", () => { currentView = "groupList"; renderCurrentView(); });
+            document.getElementById("toAdminBtn")?.addEventListener("click", () => { let pwd = prompt("请输入管理员密码:"); if (pwd === "admin123") { currentView = "admin"; renderCurrentView(); } else alert("密码错误"); });
+        } else {
+            let team = loggedCoach;
+            let already = lotteryResult[team.teamId];
+            let btnState = already ? "disabled" : "";
+            let btnText = already ? "✅ 已抽签" : "🏀 点击抽签，分配我的小组 🏀";
+
+            // 构建结果展示区域 - 确保抽签结果显示
+            let resultDisplay = '';
+            if (already) {
+                let groupName = `${team.ageGroup}${lotteryResult[team.teamId].groupLetter}组`;
+                let position = `第${lotteryResult[team.teamId].position}位`;
+                resultDisplay = `<div class="result-highlight">
+                    <span class="check-icon">✅</span> 您的抽签结果：${groupName} ${position}
+                </div>`;
+            }
+
+            container.innerHTML = `<div class="info-note">👋 欢迎, ${team.teamName} 教练 ${team.coachName} <span class="age-badge">${team.ageGroup}组</span></div>
+                ${resultDisplay}
+                ${isAfterDeadline() && !already ? '<div class="info-note warning-note">⚠️ 已过截止时间，点击抽签将自动分配</div>' : ''}
+                <button id="drawBtn" class="lottery-btn" ${btnState}>${btnText}</button>
+                <div class="admin-toggle"><button id="viewGroupResBtn">📊 查看全部分组结果</button> <button id="logoutBtn">↺ 切换账号</button></div>`;
+
+            document.getElementById("drawBtn")?.addEventListener("click", () => {
+                if (already) {
+                    alert(`你已完成抽签，小组是${team.ageGroup}${lotteryResult[team.teamId].groupLetter}组 第${lotteryResult[team.teamId].position}位`);
+                    return;
+                }
+                if (isAfterDeadline()) {
+                    executeDraw(team.teamId, team.teamName, (result) => {
+                        if (result) {
+                            showAlertMessage(`⏰ 您已错过抽签时间，系统已为您自动分配小组，你的小组是【${team.ageGroup}${result.groupLetter}组 第${result.position}位】！`, () => renderCurrentView());
+                        } else alert("自动分配失败");
+                    });
+                } else {
+                    performDrawWithAnimation(team.teamId, team.teamName, () => {});
+                }
+            });
+            document.getElementById("viewGroupResBtn")?.addEventListener("click", () => { currentView = "groupList"; renderCurrentView(); });
+            document.getElementById("logoutBtn")?.addEventListener("click", () => { loggedCoach = null; renderCurrentView(); });
+        }
+    }
+
+    function renderGroupResultView(container) {
+        let allGroupsHtml = "";
+        for (let age of AGE_GROUPS) {
+            let config = getGroupConfig(age);
+            if (!config || config.slotsPerGroup[0] === 0) continue;
+            for (let groupLetter of config.groupLetters) {
+                let members = [];
+                for (let tid in lotteryResult) {
+                    let team = teamsDB.find(t => t.id === tid);
+                    if (team && team.ageGroup === age && lotteryResult[tid].groupLetter === groupLetter) {
+                        members.push({ ...team, pos: lotteryResult[tid].position, auto: lotteryResult[tid].autoAssigned });
+                    }
+                }
+                members.sort((a, b) => a.pos - b.pos);
+                let groupIndex = config.groupLetters.indexOf(groupLetter);
+                let maxSlots = config.slotsPerGroup[groupIndex];
+                let listHtml = members.map(m => `<div class="team-badge">${m.id} ${m.name} (${groupLetter}组${m.pos}位)${m.auto ? ' 🤖' : ''}</div>`).join("");
+                allGroupsHtml += `<div class="result-group"><div class="group-header">🏆 ${age} - ${groupLetter}组 (${members.length}/${maxSlots})</div><div class="team-list">${listHtml || "暂无队伍"}</div></div>`;
+            }
+        }
+        let unassigned = teamsDB.filter(t => !lotteryResult[t.id]);
+        container.innerHTML = `<h3>📋 当前分组情况</h3>${allGroupsHtml || '<div class="info-note">暂无队伍数据，请管理员先导入队伍信息</div>'}
+            <div class="missing-list"><strong>⏳ 未抽签队伍 (${unassigned.length})：</strong><div class="team-list">${unassigned.map(t => `<div class="team-badge">${t.ageGroup} ${t.id} ${t.name}</div>`).join("") || "无"}</div></div>
+            <button id="backHomeBtn" class="back-home">🏠 返回首页</button>`;
+        document.getElementById("backHomeBtn")?.addEventListener("click", () => { currentView = "home"; renderCurrentView(); });
+    }
+
+    function recalcGroupConfig(ageGroup, numGroups) {
+        let totalTeams = teamsDB.filter(t => t.ageGroup === ageGroup).length;
+        if (totalTeams === 0) { ageGroupConfig[ageGroup] = { groupLetters: ["A"], slotsPerGroup: [0], numGroups: 1 }; return; }
+        let groupLetters = Array.from({ length: numGroups }, (_, i) => String.fromCharCode(65 + i));
+        let baseCount = Math.floor(totalTeams / numGroups);
+        let remainder = totalTeams % numGroups;
+        let slotsPerGroup = [];
+        let remainderIndices = Array.from({ length: numGroups }, (_, i) => i);
+        for (let i = remainderIndices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [remainderIndices[i], remainderIndices[j]] = [remainderIndices[j], remainderIndices[i]]; }
+        for (let i = 0; i < numGroups; i++) slotsPerGroup.push(baseCount + (remainderIndices[i] < remainder ? 1 : 0));
+        ageGroupConfig[ageGroup] = { groupLetters, slotsPerGroup, numGroups };
+        saveToLocal();
+    }
+
+    function renderAdminView(container) {
+        let totalTeams = teamsDB.length;
+        let assignedCount = Object.keys(lotteryResult).length;
+        let groupStatus = AGE_GROUPS.map(age => {
+            let ageTotal = teamsDB.filter(t => t.ageGroup === age).length;
+            let ageAssigned = teamsDB.filter(t => t.ageGroup === age && lotteryResult[t.id]).length;
+            let config = getGroupConfig(age);
+            return `<div>${age}: ${ageAssigned}/${ageTotal}队已抽签 | ${config ? `${config.numGroups}组 (${config.groupLetters.join(',')})` : "未配置"}</div>`;
+        }).join('');
+        let teamPreview = teamsDB.slice(0, 15).map(t => `<div>${t.ageGroup} | ${t.id} | ${t.name} | ${t.coachName} | ${t.coachPhone}</div>`).join('');
+        if (!teamsDB.length) teamPreview = "暂无队伍数据";
+        let presetListHtml = Object.entries(adminPreset).map(([tid, preset]) => {
+            let team = teamsDB.find(t => t.id === tid);
+            return team ? `<div>🏷️ ${team.ageGroup} ${team.id} ${team.name} → ${preset.groupLetter}组 第${preset.position}位</div>` : '';
+        }).join('');
+        container.innerHTML = `<h3>🔧 管理员控制台</h3><div class="info-note">📊 总队伍数: ${totalTeams} | 已抽签: ${assignedCount}</div><div class="info-note">${groupStatus}</div>
+            <div class="admin-actions"><button id="resetDrawBtn" class="admin-btn danger-btn">🔄 重置抽签</button><button id="clearPresetBtn" class="admin-btn">🗑️ 清除预设</button><button id="clearTeamsBtn" class="admin-btn danger-btn">⚠️ 清空所有队伍</button><button id="showTeamsBtn" class="admin-btn">📋 查看队伍列表</button><button id="exportBtn" class="admin-btn export-btn">📎 导出结果</button><button id="autoAssignBtn" class="admin-btn">⚙️ 补抽未签队伍</button></div>
+            <div class="file-input-area"><div class="info-note" style="margin-bottom:8px"><strong>📥 批量导入队伍 (Excel)</strong></div><p style="font-size:0.7rem; margin-bottom:8px">支持字段：年龄组别、教练姓名、手机号(11位)、队伍名称</p><input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="margin-bottom:8px"><button id="importExcelBtn" class="admin-btn import-btn">📂 导入Excel</button><button id="downloadTemplateBtn" class="admin-btn" style="background:#27ae60">📄 下载模板</button><div id="importResult" class="import-progress"></div></div>
+            <div class="data-preview"><h4>📋 当前队伍列表（前15条）</h4><div style="font-size:0.65rem; max-height:130px; overflow-y:auto;">${teamPreview}</div><button id="refreshPreviewBtn" style="margin-top:6px; padding:3px 10px; background:#f57c00; border:none; border-radius:20px; color:white; cursor:pointer;">🔄 刷新列表</button></div>
+            <div class="group-config-card"><div class="info-note"><strong>📊 分组配置</strong> (每组队伍数自动平均分配)</div><div class="input-group"><label>选择年龄组</label><select id="configAgeGroup">${AGE_GROUPS.map(age => `<option value="${age}">${age}组 (当前${teamsDB.filter(t=>t.ageGroup===age).length}队)</option>`).join('')}</select></div><div class="input-group"><label>小组数量 (2-6组)</label><input type="number" id="numGroups" min="2" max="6" value="2"></div><button id="applyGroupConfigBtn" class="lottery-btn" style="font-size:0.9rem">📐 应用分组配置</button></div>
+            <div class="info-note"><strong>✨ 预设分组</strong><br>可精确分配队伍到指定小组的指定位置</div><div class="input-group"><label>队伍ID</label><input id="presetTeamId" placeholder="例: U6-01"></div><div class="input-group"><label>目标小组 (如: A, B, C)</label><input id="presetGroupLetter" placeholder="例: A"></div><div class="input-group"><label>第几位</label><input id="presetPosition" type="number" min="1" max="10" placeholder="例: 2"></div><button id="applyPresetBtn" class="lottery-btn" style="font-size:0.9rem">✏️ 设置预设</button>
+            ${presetListHtml ? `<div class="preset-list"><strong>📋 当前预设列表：</strong><br>${presetListHtml}</div>` : '<div class="preset-list">暂无预设</div>'}
+            <button id="backHomeAdmin" class="back-home">返回首页</button>`;
+
+        document.getElementById("resetDrawBtn")?.addEventListener("click", resetAllDraw);
+        document.getElementById("clearPresetBtn")?.addEventListener("click", clearAllPresets);
+        document.getElementById("clearTeamsBtn")?.addEventListener("click", clearAllTeams);
+        document.getElementById("exportBtn")?.addEventListener("click", exportResults);
+        document.getElementById("autoAssignBtn")?.addEventListener("click", () => { let c = autoAssignRemaining(); alert(`已为 ${c} 支队伍自动分配`); renderCurrentView(); });
+        document.getElementById("downloadTemplateBtn")?.addEventListener("click", downloadTemplate);
+        document.getElementById("showTeamsBtn")?.addEventListener("click", showTeamList);
+        document.getElementById("refreshPreviewBtn")?.addEventListener("click", () => renderAdminView(container));
+        document.getElementById("importExcelBtn")?.addEventListener("click", async () => {
+            const file = document.getElementById("excelFileInput").files[0];
+            if (!file) { alert("请先选择Excel文件"); return; }
+            document.getElementById("importResult").innerHTML = "⏳ 正在导入中...";
+            try {
+                const result = await importTeamsFromExcel(file);
+                for (let team of result.teams) teamsDB.push(team);
+                lotteryResult = {}; adminPreset = {}; initDefaultGroupConfig(); saveToLocal();
+                alert(`✅ 成功导入 ${result.teams.length} 支队伍！总队伍数: ${teamsDB.length}`);
+                document.getElementById("excelFileInput").value = '';
+                renderCurrentView();
+            } catch (errors) { alert("导入失败：\n" + errors.join("\n")); }
+        });
+        document.getElementById("applyGroupConfigBtn")?.addEventListener("click", () => {
+            let ageGroup = document.getElementById("configAgeGroup").value;
+            let numGroups = parseInt(document.getElementById("numGroups").value);
+            if (isNaN(numGroups) || numGroups < 2 || numGroups > 6) { alert("小组数量请在2-6之间"); return; }
+            let totalTeams = teamsDB.filter(t => t.ageGroup === ageGroup).length;
+            if (totalTeams === 0) { alert(`${ageGroup}组暂无队伍，请先导入队伍数据`); return; }
+            if (numGroups > totalTeams) { alert(`小组数量不能超过队伍总数(${totalTeams})`); return; }
+            for (let tid in lotteryResult) { if (teamsDB.find(t => t.id === tid)?.ageGroup === ageGroup) delete lotteryResult[tid]; }
+            recalcGroupConfig(ageGroup, numGroups);
+            alert(`${ageGroup}组已配置为${numGroups}个小组，该组抽签结果已重置`);
+            renderCurrentView();
+        });
+        document.getElementById("applyPresetBtn")?.addEventListener("click", () => {
+            let tid = document.getElementById("presetTeamId").value.trim();
+            let groupLetter = document.getElementById("presetGroupLetter").value.trim().toUpperCase();
+            let position = parseInt(document.getElementById("presetPosition").value);
+            let team = teamsDB.find(t => t.id === tid);
+            if (!team) { alert("队伍ID不存在"); return; }
+            let config = getGroupConfig(team.ageGroup);
+            if (!config || !config.groupLetters.includes(groupLetter)) { alert(`小组${groupLetter}不存在`); return; }
+            let groupIndex = config.groupLetters.indexOf(groupLetter);
+            let maxPos = config.slotsPerGroup[groupIndex];
+            if (isNaN(position) || position < 1 || position > maxPos) { alert(`位置必须在1-${maxPos}之间`); return; }
+            adminPreset[tid] = { groupLetter, position };
+            saveToLocal();
+            alert(`预设成功: ${tid} → ${team.ageGroup}${groupLetter}组 第${position}位`);
+            renderCurrentView();
+        });
+        document.getElementById("backHomeAdmin")?.addEventListener("click", () => { currentView = "home"; renderCurrentView(); });
+    }
+
+    function init() { loadFromLocal(); renderCurrentView(); }
+    init();
+</script>
+</body>
+</html>
